@@ -79,11 +79,14 @@ function jugar(&$jugadores) {
         $datos['apuesta'] = $apuesta;
         $boteTotal = $boteTotal + $apuesta;
 
-        if ($puntos > $mejorPuntuacion) {
-            $mejorPuntuacion = $puntos;
-            $ganadores = [$nombre];
-        } elseif ($puntos === $mejorPuntuacion && $mejorPuntuacion > 0) {
-            $ganadores[] = $nombre;
+        // Si se pasa de 7,5 pierde: no puede ser ganador aunque tenga la puntuación más alta
+        if ($puntos <= 7.5) {
+            if ($puntos > $mejorPuntuacion) {
+                $mejorPuntuacion = $puntos;
+                $ganadores = [$nombre];
+            } elseif ($puntos === $mejorPuntuacion && $mejorPuntuacion > 0) {
+                $ganadores[] = $nombre;
+            }
         }
     }
 
@@ -131,7 +134,9 @@ function mostrarTablaResultados($jugadores) {
         echo '<tr' . $claseFila . '>';
         echo '<td>' . htmlspecialchars($nombre) . '</td>';
         echo '<td>' . mostrarCartasJugador($datos['mano']) . '</td>';
-        echo '<td>' . $puntos . '</td>';
+        // Se avisa en la tabla de los jugadores que se han pasado de 7,5
+        $textoPuntos = ($puntos > 7.5) ? $puntos . ' (se pasa)' : $puntos;
+        echo '<td>' . $textoPuntos . '</td>';
         echo '<td>' . $premioFormateado . '</td>';
         echo '</tr>';
     }
